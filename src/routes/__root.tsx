@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -118,6 +119,10 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // The editing Studio at /studio fills the whole window, without the site's header and footer.
+  const inStudio = useRouterState({ select: (s) => s.location.pathname.startsWith('/studio') });
+
+  if (inStudio) return <QueryClientProvider client={queryClient}><Outlet /></QueryClientProvider>;
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -21,8 +21,8 @@ type Raw = {
 };
 
 export function config() {
-  const projectId = (process.env['SANITY_PROJECT_ID'] || SANITY_PROJECT_ID).trim();
-  const dataset = (process.env['SANITY_DATASET'] || SANITY_DATASET || 'production').trim();
+  const projectId = SANITY_PROJECT_ID.trim();
+  const dataset = (SANITY_DATASET || 'production').trim();
   return /^[a-z0-9]{6,12}$/.test(projectId) && /^[a-z0-9_-]{1,64}$/.test(dataset) ? { projectId, dataset } : null;
 }
 

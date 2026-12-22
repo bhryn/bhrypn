@@ -1,6 +1,6 @@
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
-import { dataset, projectId } from './project';
+import { SANITY_DATASET, SANITY_PROJECT_ID } from '@/site-config';
 import { schemaTypes } from './schemas';
 
 const SINGLETON = 'siteSettings';
@@ -8,8 +8,9 @@ const SINGLETON = 'siteSettings';
 export default defineConfig({
   name: 'bhrypn',
   title: 'BHRYPN website',
-  projectId,
-  dataset,
+  projectId: SANITY_PROJECT_ID || 'not-set-up',
+  dataset: SANITY_DATASET,
+  basePath: '/studio',
   plugins: [
     structureTool({
       structure: (S) =>
