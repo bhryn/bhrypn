@@ -5,7 +5,7 @@ import { MAILERLITE_FORM } from '@/site-config';
 export function mailerliteFormIds(value: string): { account: string; form: string } | null {
   if (!/mailerlite\.(?:com|io)/i.test(value)) return null;
   const m = value.match(/\/(\d{3,})\/forms\/(\d{3,})/);
-  return m ? { account: m[1], form: m[2] } : null;
+  return m && m[1] && m[2] ? { account: m[1], form: m[2] } : null;
 }
 
 export type SignUpResult = { ok: true } | { ok: false; reason: 'invalid' | 'closed' | 'failed' };
@@ -16,7 +16,7 @@ export const signUp = createServerFn({ method: 'POST' })
   .inputValidator((data: { email: string }) => ({ email: String(data?.email ?? '').trim().toLowerCase().slice(0, 255) }))
   .handler(async ({ data }): Promise<SignUpResult> => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return { ok: false, reason: 'invalid' };
-    const ids = mailerliteFormIds(process.env.MAILERLITE_FORM || MAILERLITE_FORM);
+    const ids = mailerliteFormIds(process.env['MAILERLITE_FORM'] || MAILERLITE_FORM);
     if (!ids) return { ok: false, reason: 'closed' };
     try {
       const res = await fetch(`https://assets.mailerlite.com/jsonp/${ids.account}/forms/${ids.form}/subscribe`, {

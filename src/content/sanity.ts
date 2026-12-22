@@ -1,0 +1,118 @@
+import { createServerFn } from '@tanstack/react-start';
+import { SANITY_DATASET, SANITY_PROJECT_ID } from '@/site-config';
+import { defaultContent, defaultSettings, type BoardMember, type EventItem, type Settings, type SiteContent } from './defaults';
+
+// Reads published content from Sanity's public API. No token and no extra packages:
+// the dataset is public, so this is a plain HTTPS request.
+const API_VERSION = 'v2025-02-19';
+const CACHE_MS = 60_000;
+let cache: { at: number; content: SiteContent } | undefined;
+
+const QUERY = `{
+  "settings": *[_id == "siteSettings"][0]{tagline, whatWeDoIntro, aboutText, boardIntro, eventsIntro, contactEmail, linkedinUrl},
+  "events": *[_type == "event" && defined(title)]{title, type, date, location, description, link, showAs},
+  "board": *[_type == "boardMember" && defined(name)] | order(coalesce(order, 999) asc, name asc){name, role, organisation, bio, "photo": photo.asset._ref}
+}`;
+
+type Raw = {
+  settings?: Partial<Record<'tagline' | 'whatWeDoIntro' | 'aboutText' | 'boardIntro' | 'eventsIntro' | 'contactEmail' | 'linkedinUrl', string | null>> | null;
+  events?: Array<Partial<Record<'title' | 'type' | 'date' | 'location' | 'description' | 'link' | 'showAs', string | null>>>;
+  board?: Array<Partial<Record<'name' | 'role' | 'organisation' | 'bio' | 'photo', string | null>>>;
+};
+
+export function config() {
+  const projectId = (process.env['SANITY_PROJECT_ID'] || SANITY_PROJECT_ID).trim();
+  const dataset = (process.env['SANITY_DATASET'] || SANITY_DATASET || 'production').trim();
+  return /^[a-z0-9]{6,12}$/.test(projectId) && /^[a-z0-9_-]{1,64}$/.test(dataset) ? { projectId, dataset } : null;
+}
+
+export function safeLink(value: string | null | undefined): string {
+  try {
+    const url = new URL(value ?? '');
+    return url.protocol === 'https:' ? url.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
+/** Sanity image refs look like image-<id>-<width>x<height>-<format>. */
+export function imageUrl(ref: string | null | undefined, projectId: string, dataset: string): string {
+  const m = (ref ?? '').match(/^image-([a-f0-9]+)-(\d+x\d+)-(\w+)$/);
+  if (!m) return '';
+  return `https://cdn.sanity.io/images/${projectId}/${dataset}/${m[1]}-${m[2]}.${m[3]}?w=800&h=600&fit=crop&auto=format`;
+}
+
+export function eventStatus(showAs: string, date: string, today = new Date()): EventItem['status'] {
+  if (showAs === 'past') return 'Past';
+  if (showAs === 'upcoming') return 'Upcoming';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    const t = today;
+    const todayIso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    return date < todayIso ? 'Past' : 'Upcoming';
+  }
+  return 'Upcoming';
+}
+
+export function formatDate(date: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+export function buildContent(raw: Raw, projectId: string, dataset: string, today = new Date()): SiteContent {
+  const s = raw.settings ?? {};
+  const pick = (v: string | null | undefined, fallback: string) => (v && v.trim() ? v.trim() : fallback);
+  const settings: Settings = {
+    tagline: pick(s.tagline, defaultSettings.tagline),
+    whatWeDoIntro: pick(s.whatWeDoIntro, defaultSettings.whatWeDoIntro),
+    about: s.aboutText?.trim() ? s.aboutText.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : defaultSettings.about,
+    boardIntro: pick(s.boardIntro, defaultSettings.boardIntro),
+    eventsIntro: pick(s.eventsIntro, defaultSettings.eventsIntro),
+    email: pick(s.contactEmail, defaultSettings.email),
+    linkedin: s.linkedinUrl === undefined || s.linkedinUrl === null ? defaultSettings.linkedin : safeLink(s.linkedinUrl),
+  };
+
+  const events: EventItem[] = (raw.events ?? []).map((e) => ({
+    title: e.title ?? '',
+    type: e.type ?? '',
+    date: e.date ?? '',
+    location: e.location ?? '',
+    description: e.description ?? '',
+    link: safeLink(e.link),
+    status: eventStatus(e.showAs ?? '', e.date ?? '', today),
+  }));
+  // Upcoming: soonest first. Past: most recent first. Undated events go last.
+  const key = (e: EventItem) => e.date || (e.status === 'Upcoming' ? '9999' : '0000');
+  events.sort((a, b) => a.status !== b.status ? (a.status === 'Upcoming' ? -1 : 1)
+    : a.status === 'Upcoming' ? key(a).localeCompare(key(b)) : key(b).localeCompare(key(a)));
+  for (const e of events) e.date = formatDate(e.date);
+
+  const board: BoardMember[] = (raw.board ?? []).map((m) => ({
+    name: m.name ?? '',
+    role: m.role ?? '',
+    organisation: m.organisation ?? '',
+    bio: m.bio ?? '',
+    photo: imageUrl(m.photo, projectId, dataset),
+  }));
+
+  return { fromCms: true, settings, events, board: board.length ? board : defaultContent.board };
+}
+
+export async function loadSiteContent(): Promise<SiteContent> {
+  const cfg = config();
+  if (!cfg) return defaultContent;
+  if (cache && Date.now() - cache.at < CACHE_MS) return cache.content;
+  try {
+    const url = `https://${cfg.projectId}.apicdn.sanity.io/${API_VERSION}/data/query/${cfg.dataset}?perspective=published&query=${encodeURIComponent(QUERY)}`;
+    const res = await fetch(url, { headers: { accept: 'application/json' } });
+    if (!res.ok) throw new Error(`Sanity answered HTTP ${res.status}`);
+    const body = (await res.json()) as { result?: Raw };
+    const content = buildContent(body.result ?? {}, cfg.projectId, cfg.dataset);
+    cache = { at: Date.now(), content };
+    return content;
+  } catch (error) {
+    console.error('[content] Could not read content from Sanity:', error);
+    return cache?.content ?? defaultContent;
+  }
+}
+
+export const getSiteContent = createServerFn({ method: 'GET' }).handler(() => loadSiteContent());
