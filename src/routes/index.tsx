@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useState } from 'react';
-import { ArrowUpRight, Mail, Linkedin } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, Linkedin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { pageHead } from '@/components/network/site';
 import { NewsletterForm } from '@/components/network/newsletter';
@@ -12,22 +12,62 @@ const topics = ['Human rights', 'Responsible business', 'Community', 'Due dilige
 function Index() {
  const content = Route.useLoaderData();
  const { settings } = content;
- return <main id="main"><section className="hero" id="home"><div className="hero-pane one" /><div className="hero-pane two" /><div className="shell hero-content"><p className="eyebrow"><span className="status-dot" />Business and human rights</p><h1 className="hero-title">BHR<span className="hero-subtitle">Young Professionals Network</span></h1><p className="hero-description">{settings.tagline}</p><div className="mt-8 flex flex-wrap gap-3"><Button asChild className="pill"><Link to="/" activeOptions={{ includeHash: true }} hash="join">JOIN US <ArrowUpRight /></Link></Button><Button asChild variant="outline" className="pill pill-outline"><Link to="/" activeOptions={{ includeHash: true }} hash="events">See our events</Link></Button></div><div className="values-grid">{[['Connect','Find your community'],['Learn','Exchange perspectives'],['Share','Build collective knowledge'],['Grow','Move forward together']].map(([title,caption])=><div key={title}><div className="value-title">{title}</div><p className="value-caption">{caption}</p></div>)}</div></div></section><div className="topic-band" aria-hidden="true"><div className="topic-track">{[...topics,...topics].map((topic,i)=><span className="topic-item" key={i}>{topic}<span className="text-primary">/</span></span>)}</div></div><section className="shell section" id="programming"><div className="section-heading"><h2 className="section-title">What we<br /><span className="text-primary">do</span></h2><p className="section-intro">{settings.whatWeDoIntro}</p></div><div className="activity-grid">{[['Speaker Series','Conversations and learning opportunities that bring business and human rights into focus — and bring different perspectives together.'],['Community & social','Social events to meet other professionals and exchange experiences.'],['Resources','Ideas, knowledge and perspectives to support your journey in business and human rights.']].map(([title,copy])=><article className="activity-card" key={title}><div className="activity-mark" /><h3>{title}</h3><p>{copy}</p></article>)}</div></section><section id="about" className="shell about-layout"><div><img src={settings.aboutImage} className="community-photo" alt={settings.aboutImageAlt} width={1200} height={900} loading="lazy" decoding="async" /></div><div className="about-copy"><p className="eyebrow">About us</p><h2 className="section-title mt-4">About us</h2>{settings.about.map((para, i) => <p key={i}>{para}</p>)}<Button asChild variant="link" className="mt-5 p-0"><Link to="/" activeOptions={{ includeHash: true }} hash="join">Sign up <ArrowUpRight /></Link></Button></div></section><section id="leadership" className="board-section"><div className="shell section"><div className="section-heading"><div><p className="eyebrow mb-4">Get to know us</p><h2 className="section-title">Leadership <span className="text-primary">Board</span></h2></div><p className="section-intro">{settings.boardIntro}{!content.fromCms && <><br />Board profiles will be added soon.</>}</p></div><BoardGrid board={content.board} /></div></section><EventsSection content={content} /><JoinSection content={content} /></main>;
+ return <main id="main"><section className="hero" id="home"><div className="hero-pane one" /><div className="hero-pane two" /><div className="shell hero-content"><p className="eyebrow"><span className="status-dot" />Business and human rights</p><h1 className="hero-title">BHR<span className="hero-subtitle">Young Professionals Network</span></h1><p className="hero-description">{settings.tagline}</p><div className="mt-8 flex flex-wrap gap-3"><Button asChild className="pill"><Link to="/" activeOptions={{ includeHash: true }} hash="join">JOIN US <ArrowUpRight /></Link></Button><Button asChild variant="outline" className="pill pill-outline"><Link to="/" activeOptions={{ includeHash: true }} hash="events">See our events</Link></Button></div><div className="values-grid">{[['Connect','Find your community'],['Learn','Exchange perspectives'],['Share','Build collective knowledge'],['Grow','Move forward together']].map(([title,caption])=><div key={title}><div className="value-title">{title}</div><p className="value-caption">{caption}</p></div>)}</div></div></section><div className="topic-band" aria-hidden="true"><div className="topic-track">{[...topics,...topics].map((topic,i)=><span className="topic-item" key={i}>{topic}<span className="text-primary">/</span></span>)}</div></div><section className="shell section" id="programming"><div className="section-heading"><h2 className="section-title">What we<br /><span className="text-primary">do</span></h2><p className="section-intro">{settings.whatWeDoIntro}</p></div><div className="activity-grid">{[['Speaker Series','Conversations and learning opportunities that bring business and human rights into focus — and bring different perspectives together.'],['Community & social','Social events to meet other professionals and exchange experiences.'],['Resources','Ideas, knowledge and perspectives to support your journey in business and human rights.']].map(([title,copy])=><article className="activity-card" key={title}><div className="activity-mark" /><h3>{title}</h3><p>{copy}</p></article>)}</div></section><section id="about" className="shell about-layout"><div><img src={settings.aboutImage} className="community-photo" alt={settings.aboutImageAlt} width={1200} height={900} loading="lazy" decoding="async" /></div><div className="about-copy"><p className="eyebrow">About us</p><h2 className="section-title mt-4">About us</h2>{settings.about.map((para, i) => <p key={i}>{para}</p>)}<Button asChild variant="link" className="mt-5 p-0"><Link to="/" activeOptions={{ includeHash: true }} hash="join">Sign up <ArrowUpRight /></Link></Button></div></section><EventsSection content={content} /><section id="leadership" className="board-section"><div className="shell section"><div className="section-heading"><div><p className="eyebrow mb-4">Get to know us</p><h2 className="section-title">Leadership <span className="text-primary">Board</span></h2></div><p className="section-intro">{settings.boardIntro}{!content.fromCms && <><br />Board profiles will be added soon.</>}</p></div><BoardRow board={content.board} /></div></section><JoinSection content={content} /></main>;
 }
 
-function BoardGrid({ board }: { board: BoardMember[] }) {
-  return <div className="board-grid">{board.map((m, i) => <article className="board-card" key={i}>
+function BoardCard({ m, i }: { m: BoardMember; i: number }) {
+  return <article className="board-card">
     {m.photo
-      ? <img src={m.photo} alt={m.name} className="portrait-placeholder w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
+      ? <img src={m.photo} alt={m.name} className="portrait-placeholder w-full object-cover" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
       : <div className="portrait-placeholder" role="img" aria-label="Board portrait to be provided"><span>{String(i + 1).padStart(2, '0')}</span></div>}
     {m.name ? <>
       <h3>{m.name}</h3>
       <p>{[m.role, m.organisation].filter(Boolean).join(' · ')}</p>
-      {m.bio && <p>{m.bio}</p>}
+      {m.bio && <p className="board-bio">{m.bio}</p>}
     </> : <>
       <h3>Board member</h3><p>Job title · Organisation</p><p>Headshot, name and biography to follow.</p><span className="draft-label mt-4">Profile coming soon</span>
     </>}
-  </article>)}</div>;
+  </article>;
+}
+
+// A row of board cards that scrolls sideways (swipe on a phone, arrows or keyboard on a computer).
+// It never moves by itself.
+function BoardRow({ board }: { board: BoardMember[] }) {
+  const track = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+  const update = useCallback(() => {
+    const el = track.current;
+    if (!el) return;
+    setEdges({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+  }, []);
+  useEffect(() => {
+    update();
+    const el = track.current;
+    if (!el) return;
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { el.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, [update]);
+  const page = (dir: 1 | -1) => {
+    const el = track.current;
+    if (!el) return;
+    const card = el.querySelector('li');
+    const step = card ? card.getBoundingClientRect().width + 20 : el.clientWidth * 0.8;
+    el.scrollBy({ left: dir * step, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const scrollable = !(edges.start && edges.end);
+  return <div className="board-row">
+    <ul ref={track} className="board-track" tabIndex={0} aria-label={`Leadership board, ${board.length} members. Scroll sideways to see them all.`}>
+      {board.map((m, i) => <li key={i}><BoardCard m={m} i={i} /></li>)}
+    </ul>
+    {scrollable && <div className="board-controls">
+      <span className="board-hint" aria-hidden="true">Swipe to see all {board.length}</span>
+      <div className="flex gap-2">
+        <Button type="button" variant="outline" size="icon" aria-label="Previous board members" disabled={edges.start} onClick={() => page(-1)}><ArrowLeft /></Button>
+        <Button type="button" variant="outline" size="icon" aria-label="Next board members" disabled={edges.end} onClick={() => page(1)}><ArrowRight /></Button>
+      </div>
+    </div>}
+  </div>;
 }
 
 const RECENT_PAST_LIMIT = 3;
