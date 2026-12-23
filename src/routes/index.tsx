@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, Linkedin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarPlus, Mail, Linkedin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { pageHead } from '@/components/network/site';
 import { NewsletterForm } from '@/components/network/newsletter';
@@ -82,7 +82,10 @@ function EventCard({ e, content, past }: { e: EventItem; content: SiteContent; p
     <p>{e.description}</p>
     <div className="mt-7 flex items-center justify-between gap-3">
       {content.fromCms
-        ? (e.link && !past ? <a className="contact-link" href={e.link} target="_blank" rel="noreferrer">Details <ArrowUpRight size={16} /></a> : <span />)
+        ? (!past ? <span className="flex flex-wrap gap-4">
+            {e.link && <a className="contact-link" href={e.link} target="_blank" rel="noreferrer">Details <ArrowUpRight size={16} /></a>}
+            {e.id && e.isoDate && <a className="contact-link" href={`/events.ics?event=${encodeURIComponent(e.id)}`} download="bhrypn-event.ics">Add to calendar <CalendarPlus size={16} aria-hidden="true" /></a>}
+          </span> : <span />)
         : <span className="draft-label">Sample event</span>}
       <span className="text-xs text-muted-foreground">{content.fromCms ? [e.date, e.location].filter(Boolean).join(' · ') : (past ? 'Archive preview' : 'Date & location to follow')}</span>
     </div>
@@ -102,6 +105,7 @@ function EventsSection({ content }: { content: SiteContent }) {
     : [];
   return <section id="events" className="shell section">
     <div className="section-heading"><h2 className="section-title">Events</h2><p className="section-intro">{content.settings.eventsIntro}</p></div>
+    <CalendarSubscribe />
     <div className="event-tabs" role="group" aria-label="Show upcoming or past events">
       <Button type="button" aria-pressed={tab === 'Upcoming'} variant={tab === 'Upcoming' ? 'default' : 'ghost'} onClick={() => setTab('Upcoming')}>Upcoming events</Button>
       <Button type="button" aria-pressed={tab === 'Past'} variant={tab === 'Past' ? 'default' : 'ghost'} onClick={() => setTab('Past')}>Past events</Button>
@@ -147,4 +151,25 @@ function JoinSection({ content }: { content: SiteContent }) {
       <img src={contactImage} width={1000} height={1250} alt={contactImageAlt} className="contact-image" loading="lazy" decoding="async" />
     </div>
   </section>;
+}
+
+// "Subscribe to our calendar": the feed at /events.ics, built from the events in Sanity.
+const FEED_HTTPS = 'https://bhrypn.vercel.app/events.ics';
+const FEED_WEBCAL = FEED_HTTPS.replace(/^https:/, 'webcal:');
+function CalendarSubscribe() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(FEED_HTTPS); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* the link is shown below to copy by hand */ }
+  };
+  return <details className="calendar-subscribe">
+    <summary><CalendarPlus size={18} aria-hidden="true" /> Subscribe to our calendar</summary>
+    <p className="calendar-note">New events show up in your calendar by themselves. Google can take up to a day to pick them up.</p>
+    <div className="calendar-options">
+      <a className="contact-link" href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(FEED_WEBCAL)}`} target="_blank" rel="noreferrer">Google Calendar <ArrowUpRight size={16} /></a>
+      <a className="contact-link" href={FEED_WEBCAL}>Apple Calendar <ArrowUpRight size={16} /></a>
+      <a className="contact-link" href={`https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(FEED_HTTPS)}&name=${encodeURIComponent('BHRYPN events')}`} target="_blank" rel="noreferrer">Outlook <ArrowUpRight size={16} /></a>
+      <button type="button" className="contact-link calendar-copy" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
+    </div>
+    <p className="calendar-url">{FEED_HTTPS}</p>
+  </details>;
 }
