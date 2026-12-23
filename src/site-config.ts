@@ -9,4 +9,4 @@ export const SANITY_DATASET = 'production';
 // MailerLite embedded form: its HTML code, or just the link inside it that ends in /subscribe.
 // The MAILERLITE_FORM environment variable in Vercel wins over this line.
 // Empty = the sign-up box tells visitors sign-up isn't open yet.
-export const MAILERLITE_FORM = '';
+export const MAILERLITE_FORM = 'https://assets.mailerlite.com/jsonp/2884674/forms/207663981293209004/subscribe';

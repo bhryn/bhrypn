@@ -29,7 +29,7 @@ export function NewsletterForm({ className = '' }: { className?: string }) {
       return;
     }
     setStatus('done');
-    setNote("You're signed up. We'll be in touch.");
+    setNote("Almost done: check your inbox to confirm your email.");
     setEmail('');
   }
 
