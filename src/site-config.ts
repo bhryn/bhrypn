@@ -3,7 +3,7 @@
 
 // Sanity project ID (8 letters and numbers, shown on sanity.io/manage). The website and
 // the editing Studio at /studio both use it. Empty = placeholder content.
-export const SANITY_PROJECT_ID = '';
+export const SANITY_PROJECT_ID = '7hnfpvg8';
 export const SANITY_DATASET = 'production';
 
 // MailerLite embedded form: its HTML code, or just the link inside it that ends in /subscribe.
