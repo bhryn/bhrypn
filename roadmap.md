@@ -10,3 +10,6 @@
 - [x] Build the newsletter sign-up form and store sign-ups in Lovable Cloud.
 - [x] Rename Programming to Speaker Series and show five Leadership Board seats.
 - [x] Add the newsletter sign-up to the home page and change the hero button to Contact us.
+- [x] Put the whole site on one page: Events and Contact / Join Us are now homepage sections, every nav link scrolls in-page, and /events and /contact redirect to their sections.
+- [x] Send newsletter sign-ups to MailerLite instead of Supabase.
+- [x] Edit page text, Leadership Board and Events in Sanity Studio, with setup steps in docs/editing-the-site.md.
