@@ -43,14 +43,14 @@ export function imageUrl(ref: string | null | undefined, projectId: string, data
 }
 
 export function eventStatus(showAs: string, date: string, today = new Date()): EventItem['status'] {
-  if (showAs === 'past') return 'Past';
-  if (showAs === 'upcoming') return 'Upcoming';
+  // A dated event moves to Past by itself the day after its date. "Show as" only matters for undated events.
   if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    const t = today;
-    const todayIso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    // Count days in New York time (the group's westernmost city), so an evening event there
+    // doesn't flip to Past while it's still on. London events flip at 5am the next morning.
+    const todayIso = today.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
     return date < todayIso ? 'Past' : 'Upcoming';
   }
-  return 'Upcoming';
+  return showAs === 'past' ? 'Past' : 'Upcoming';
 }
 
 export function formatDate(date: string): string {

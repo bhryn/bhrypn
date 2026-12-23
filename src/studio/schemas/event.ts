@@ -19,10 +19,11 @@ export const event = defineType({
     defineField({ name: 'link', title: 'Sign-up or info link', type: 'url', validation: (r) => r.uri({ scheme: ['https'] }) }),
     defineField({
       name: 'showAs',
-      title: 'Show as (optional)',
+      title: 'Upcoming or past?',
       type: 'string',
       options: { list: [{ title: 'Upcoming', value: 'upcoming' }, { title: 'Past', value: 'past' }], layout: 'radio' },
-      description: 'Only needed for an event without a date, or to override the date.',
+      description: 'Only for an event without a date. Dated events move to Past by themselves the day after.',
+      hidden: ({ document }) => Boolean(document?.['date']),
     }),
   ],
   orderings: [{ title: 'Date, newest first', name: 'dateDesc', by: [{ field: 'date', direction: 'desc' }] }],
