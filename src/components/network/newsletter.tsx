@@ -35,21 +35,26 @@ export function NewsletterForm({ className = '' }: { className?: string }) {
 
   return <div className={className}>
     {status === 'done' ? (
-      <p className="newsletter-done"><Check size={18} /> {note}</p>
+      <p className="newsletter-done" role="status"><Check size={18} aria-hidden="true" /> {note}</p>
     ) : (
       <>
         <form className="newsletter-form" onSubmit={handleSubmit}>
           <input
             type="email"
+            name="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => { setEmail(e.target.value); if (status === 'error') { setStatus('idle'); setNote(''); } }}
             placeholder="you@example.com"
             aria-label="Email address"
+            aria-invalid={status === 'error' || undefined}
+            aria-describedby={note ? 'newsletter-note' : undefined}
             required
           />
           <Button type="submit" className="pill" disabled={status === 'saving'}>{status === 'saving' ? 'Signing up…' : 'Sign up'}</Button>
         </form>
-        {note && <p className="newsletter-error">{note}</p>}
+        {note && <p id="newsletter-note" className="newsletter-error" role="alert">{note}</p>}
+        <p className="newsletter-fine">We only use your email to send BHRYPN news. You can unsubscribe at any time.</p>
       </>
     )}
   </div>;
