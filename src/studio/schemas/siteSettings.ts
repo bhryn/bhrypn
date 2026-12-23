@@ -6,7 +6,7 @@ export const siteSettings = defineType({
   type: 'document',
   fields: [
     defineField({ name: 'tagline', title: 'Tagline', type: 'text', rows: 2, description: 'The line under the big BHR title at the top of the page.' }),
-    defineField({ name: 'whatWeDoIntro', title: 'What we do: intro', type: 'text', rows: 3, description: 'Text beside the "What we do" heading.' }),
+    defineField({ name: 'whatWeDoIntro', title: 'About us: what we do line', type: 'text', rows: 3, description: 'Short line in the About us section, above the Speaker Series, social events and resources cards.' }),
     defineField({ name: 'aboutText', title: 'About us', type: 'text', rows: 8, description: 'Leave an empty line between paragraphs.' }),
     defineField({ name: 'boardIntro', title: 'Leadership Board: intro', type: 'text', rows: 2 }),
     defineField({ name: 'eventsIntro', title: 'Events: intro', type: 'text', rows: 2 }),

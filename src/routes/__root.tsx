@@ -117,6 +117,9 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Scripts />
+        {/* Vercel Web Analytics: page views only, no cookies. Collects on Vercel deployments. */}
+        <script dangerouslySetInnerHTML={{ __html: 'window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};' }} />
+        <script defer src="/_vercel/insights/script.js" />
       </body>
     </html>
   );

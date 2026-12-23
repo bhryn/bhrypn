@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { signUp } from '@/content/mailerlite';
@@ -9,6 +9,7 @@ export function NewsletterForm({ className = '' }: { className?: string }) {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<Status>('idle');
   const [note, setNote] = useState('');
+  const noteId = useId();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -48,12 +49,12 @@ export function NewsletterForm({ className = '' }: { className?: string }) {
             placeholder="you@example.com"
             aria-label="Email address"
             aria-invalid={status === 'error' || undefined}
-            aria-describedby={note ? 'newsletter-note' : undefined}
+            aria-describedby={note ? noteId : undefined}
             required
           />
           <Button type="submit" className="pill" disabled={status === 'saving'}>{status === 'saving' ? 'Signing up…' : 'Sign up'}</Button>
         </form>
-        {note && <p id="newsletter-note" className="newsletter-error" role="alert">{note}</p>}
+        {note && <p id={noteId} className="newsletter-error" role="alert">{note}</p>}
         <p className="newsletter-fine">We only use your email to send BHRYPN news. You can unsubscribe at any time.</p>
       </>
     )}

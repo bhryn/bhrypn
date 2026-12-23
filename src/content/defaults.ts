@@ -16,7 +16,7 @@ export type Settings = {
   contactImageAlt: string;
 };
 
-export type EventItem = { title: string; type: string; date: string; location: string; description: string; link: string; status: 'Upcoming' | 'Past' };
+export type EventItem = { id?: string; title: string; type: string; date: string; isoDate?: string; startTime?: string; endTime?: string; timeZone?: string; location: string; description: string; link: string; status: 'Upcoming' | 'Past' };
 export type BoardMember = { name: string; role: string; organisation: string; bio: string; photo: string };
 
 export type SiteContent = {

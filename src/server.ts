@@ -47,6 +47,10 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const url = new URL(request.url);
+      if (url.pathname === "/events.ics" && (request.method === "GET" || request.method === "HEAD")) {
+        return withSecurityHeaders(await calendarResponse(url, request.method === "HEAD"));
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return withSecurityHeaders(await normalizeCatastrophicSsrResponse(response));
@@ -68,4 +72,25 @@ function withSecurityHeaders(response: Response): Response {
   out.headers.set("X-Frame-Options", "SAMEORIGIN");
   out.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()");
   return out;
+}
+
+// The subscribable calendar: /events.ics lists every dated event in Sanity, and
+// /events.ics?event=<id> is one event, for an "Add to calendar" link.
+async function calendarResponse(url: URL, headOnly: boolean): Promise<Response> {
+  const [{ loadSiteContent }, { buildCalendar }] = await Promise.all([import("./content/sanity"), import("./content/ics")]);
+  const content = await loadSiteContent();
+  const all = content.fromCms ? content.events.filter((e) => e.id && e.isoDate) : [];
+  const one = url.searchParams.get("event");
+  const chosen = one ? all.filter((e) => e.id === one) : all;
+  if (one && chosen.length === 0) return new Response("Event not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+  const body = buildCalendar(chosen.map((e) => ({
+    id: e.id ?? "", title: e.title, date: e.isoDate ?? "", startTime: e.startTime ?? "", endTime: e.endTime ?? "",
+    timeZone: e.timeZone ?? "", location: e.location, description: e.description, link: e.link,
+  })));
+  const headers: Record<string, string> = {
+    "content-type": "text/calendar; charset=utf-8",
+    "cache-control": "public, max-age=300, s-maxage=300",
+  };
+  if (one) headers["content-disposition"] = 'attachment; filename="bhrypn-event.ics"';
+  return new Response(headOnly ? null : body, { status: 200, headers });
 }

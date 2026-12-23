@@ -10,13 +10,13 @@ let cache: { at: number; content: SiteContent } | undefined;
 
 const QUERY = `{
   "settings": *[_id == "siteSettings"][0]{tagline, whatWeDoIntro, aboutText, boardIntro, eventsIntro, joinIntro, contactEmail, linkedinUrl, "aboutImage": aboutImage.asset._ref, "aboutImageAlt": aboutImage.alt, "contactImage": contactImage.asset._ref, "contactImageAlt": contactImage.alt},
-  "events": *[_type == "event" && defined(title)]{title, type, date, location, description, link, showAs},
+  "events": *[_type == "event" && defined(title)]{_id, title, type, date, startTime, endTime, timeZone, location, description, link, showAs},
   "board": *[_type == "boardMember" && defined(name)] | order(coalesce(order, 999) asc, name asc){name, role, organisation, bio, "photo": photo.asset._ref}
 }`;
 
 type Raw = {
   settings?: Partial<Record<'tagline' | 'whatWeDoIntro' | 'aboutText' | 'boardIntro' | 'eventsIntro' | 'joinIntro' | 'contactEmail' | 'linkedinUrl' | 'aboutImage' | 'aboutImageAlt' | 'contactImage' | 'contactImageAlt', string | null>> | null;
-  events?: Array<Partial<Record<'title' | 'type' | 'date' | 'location' | 'description' | 'link' | 'showAs', string | null>>>;
+  events?: Array<Partial<Record<'_id' | 'title' | 'type' | 'date' | 'startTime' | 'endTime' | 'timeZone' | 'location' | 'description' | 'link' | 'showAs', string | null>>>;
   board?: Array<Partial<Record<'name' | 'role' | 'organisation' | 'bio' | 'photo', string | null>>>;
 };
 
@@ -77,6 +77,11 @@ export function buildContent(raw: Raw, projectId: string, dataset: string, today
   };
 
   const events: EventItem[] = (raw.events ?? []).map((e) => ({
+    id: e._id ?? '',
+    isoDate: /^\d{4}-\d{2}-\d{2}$/.test(e.date ?? '') ? e.date ?? '' : '',
+    startTime: e.startTime ?? '',
+    endTime: e.endTime ?? '',
+    timeZone: e.timeZone ?? '',
     title: e.title ?? '',
     type: e.type ?? '',
     date: e.date ?? '',
