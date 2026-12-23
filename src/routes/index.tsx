@@ -12,7 +12,7 @@ const topics = ['Human rights', 'Responsible business', 'Community', 'Due dilige
 function Index() {
  const content = Route.useLoaderData();
  const { settings } = content;
- return <main id="main"><section className="hero" id="home"><div className="hero-pane one" /><div className="hero-pane two" /><div className="shell hero-content"><p className="eyebrow"><span className="status-dot" />Business and human rights</p><h1 className="hero-title">BHR<span className="hero-subtitle">Young Professionals Network</span></h1><p className="hero-description">{settings.tagline}</p><div className="mt-8 flex flex-wrap gap-3"><Button asChild className="pill"><Link to="/" activeOptions={{ includeHash: true }} hash="join">JOIN US <ArrowUpRight /></Link></Button><Button asChild variant="outline" className="pill pill-outline"><Link to="/" activeOptions={{ includeHash: true }} hash="programming">Explore what we do</Link></Button></div><div className="values-grid">{[['Connect','Find your community'],['Learn','Exchange perspectives'],['Share','Build collective knowledge'],['Grow','Move forward together']].map(([title,caption])=><div key={title}><div className="value-title">{title}</div><p className="value-caption">{caption}</p></div>)}</div></div></section><div className="topic-band" aria-hidden="true"><div className="topic-track">{[...topics,...topics].map((topic,i)=><span className="topic-item" key={i}>{topic}<span className="text-primary">/</span></span>)}</div></div><section className="shell section" id="programming"><div className="section-heading"><h2 className="section-title">What we<br /><span className="text-primary">do</span></h2><p className="section-intro">{settings.whatWeDoIntro}</p></div><div className="activity-grid">{[['Speaker Series','Conversations and learning opportunities that bring business and human rights into focus — and bring different perspectives together.'],['Community & social','Social events to meet other professionals and exchange experiences.'],['Resources','Ideas, knowledge and perspectives to support your journey in business and human rights.']].map(([title,copy])=><article className="activity-card" key={title}><div className="activity-mark" /><h3>{title}</h3><p>{copy}</p></article>)}</div></section><section id="about" className="shell about-layout"><div><img src={settings.aboutImage} className="community-photo" alt={settings.aboutImageAlt} width={1200} height={900} loading="lazy" decoding="async" /></div><div className="about-copy"><p className="eyebrow">About us</p><h2 className="section-title mt-4">About us</h2>{settings.about.map((para, i) => <p key={i}>{para}</p>)}<Button asChild variant="link" className="mt-5 p-0"><Link to="/" activeOptions={{ includeHash: true }} hash="join">Sign up <ArrowUpRight /></Link></Button></div></section><section id="leadership" className="board-section"><div className="shell section"><div className="section-heading"><div><p className="eyebrow mb-4">Get to know us</p><h2 className="section-title">Leadership <span className="text-primary">Board</span></h2></div><p className="section-intro">{settings.boardIntro}{!content.fromCms && <><br />Board profiles will be added soon.</>}</p></div><BoardGrid board={content.board} /></div></section><EventsSection content={content} /><JoinSection content={content} /></main>;
+ return <main id="main"><section className="hero" id="home"><div className="hero-pane one" /><div className="hero-pane two" /><div className="shell hero-content"><p className="eyebrow"><span className="status-dot" />Business and human rights</p><h1 className="hero-title">BHR<span className="hero-subtitle">Young Professionals Network</span></h1><p className="hero-description">{settings.tagline}</p><div className="mt-8 flex flex-wrap gap-3"><Button asChild className="pill"><Link to="/" activeOptions={{ includeHash: true }} hash="join">JOIN US <ArrowUpRight /></Link></Button><Button asChild variant="outline" className="pill pill-outline"><Link to="/" activeOptions={{ includeHash: true }} hash="events">See our events</Link></Button></div><div className="values-grid">{[['Connect','Find your community'],['Learn','Exchange perspectives'],['Share','Build collective knowledge'],['Grow','Move forward together']].map(([title,caption])=><div key={title}><div className="value-title">{title}</div><p className="value-caption">{caption}</p></div>)}</div></div></section><div className="topic-band" aria-hidden="true"><div className="topic-track">{[...topics,...topics].map((topic,i)=><span className="topic-item" key={i}>{topic}<span className="text-primary">/</span></span>)}</div></div><section className="shell section" id="programming"><div className="section-heading"><h2 className="section-title">What we<br /><span className="text-primary">do</span></h2><p className="section-intro">{settings.whatWeDoIntro}</p></div><div className="activity-grid">{[['Speaker Series','Conversations and learning opportunities that bring business and human rights into focus — and bring different perspectives together.'],['Community & social','Social events to meet other professionals and exchange experiences.'],['Resources','Ideas, knowledge and perspectives to support your journey in business and human rights.']].map(([title,copy])=><article className="activity-card" key={title}><div className="activity-mark" /><h3>{title}</h3><p>{copy}</p></article>)}</div></section><section id="about" className="shell about-layout"><div><img src={settings.aboutImage} className="community-photo" alt={settings.aboutImageAlt} width={1200} height={900} loading="lazy" decoding="async" /></div><div className="about-copy"><p className="eyebrow">About us</p><h2 className="section-title mt-4">About us</h2>{settings.about.map((para, i) => <p key={i}>{para}</p>)}<Button asChild variant="link" className="mt-5 p-0"><Link to="/" activeOptions={{ includeHash: true }} hash="join">Sign up <ArrowUpRight /></Link></Button></div></section><section id="leadership" className="board-section"><div className="shell section"><div className="section-heading"><div><p className="eyebrow mb-4">Get to know us</p><h2 className="section-title">Leadership <span className="text-primary">Board</span></h2></div><p className="section-intro">{settings.boardIntro}{!content.fromCms && <><br />Board profiles will be added soon.</>}</p></div><BoardGrid board={content.board} /></div></section><EventsSection content={content} /><JoinSection content={content} /></main>;
 }
 
 function BoardGrid({ board }: { board: BoardMember[] }) {
@@ -30,33 +30,53 @@ function BoardGrid({ board }: { board: BoardMember[] }) {
   </article>)}</div>;
 }
 
+const RECENT_PAST_LIMIT = 3;
+
+function EventCard({ e, content, past }: { e: EventItem; content: SiteContent; past: boolean }) {
+  return <article className={past ? 'event-card event-card--past' : 'event-card'}>
+    <div className="flex items-center justify-between gap-3">
+      <p className="eyebrow">{e.type}</p>
+      {past && content.fromCms && <span className="past-label">Past event</span>}
+    </div>
+    <h3>{e.title}</h3>
+    <p>{e.description}</p>
+    <div className="mt-7 flex items-center justify-between gap-3">
+      {content.fromCms
+        ? (e.link && !past ? <a className="contact-link" href={e.link} target="_blank" rel="noreferrer">Details <ArrowUpRight size={16} /></a> : <span />)
+        : <span className="draft-label">Sample event</span>}
+      <span className="text-xs text-muted-foreground">{content.fromCms ? [e.date, e.location].filter(Boolean).join(' · ') : (past ? 'Archive preview' : 'Date & location to follow')}</span>
+    </div>
+  </article>;
+}
+
 function EventsSection({ content }: { content: SiteContent }) {
   const [tab, setTab] = useState<EventItem['status']>('Upcoming');
   const [filter, setFilter] = useState('All events');
   const categories = ['All events', ...Array.from(new Set(content.events.map((e) => e.type).filter(Boolean)))];
-  const shown = content.events.filter((e) => e.status === tab && (filter === 'All events' || filter === e.type));
+  const matches = (e: EventItem) => filter === 'All events' || filter === e.type;
+  const shown = content.events.filter((e) => e.status === tab && matches(e));
+  // With nothing coming up, show the most recent past events instead of an empty space.
+  // Past events are already sorted newest first.
+  const recentPast = tab === 'Upcoming' && shown.length === 0
+    ? content.events.filter((e) => e.status === 'Past' && matches(e)).slice(0, RECENT_PAST_LIMIT)
+    : [];
   return <section id="events" className="shell section">
     <div className="section-heading"><h2 className="section-title">Events</h2><p className="section-intro">{content.settings.eventsIntro}</p></div>
     <div className="event-tabs" role="group" aria-label="Show upcoming or past events">
-      <Button aria-pressed={tab === 'Upcoming'} variant={tab === 'Upcoming' ? 'default' : 'ghost'} onClick={() => setTab('Upcoming')}>Upcoming events</Button>
-      <Button aria-pressed={tab === 'Past'} variant={tab === 'Past' ? 'default' : 'ghost'} onClick={() => setTab('Past')}>Past events</Button>
+      <Button type="button" aria-pressed={tab === 'Upcoming'} variant={tab === 'Upcoming' ? 'default' : 'ghost'} onClick={() => setTab('Upcoming')}>Upcoming events</Button>
+      <Button type="button" aria-pressed={tab === 'Past'} variant={tab === 'Past' ? 'default' : 'ghost'} onClick={() => setTab('Past')}>Past events</Button>
     </div>
     <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
       <p className="text-sm text-muted-foreground">{content.fromCms ? '' : 'Illustrative entries · event details to be confirmed'}</p>
       <label className="text-sm text-muted-foreground">Category <select aria-label="Event category" value={filter} onChange={(e) => setFilter(e.target.value)} className="ml-3 rounded-md border border-border bg-secondary p-2 text-foreground">{categories.map((c) => <option key={c}>{c}</option>)}</select></label>
     </div>
-    <div className="activity-grid">{shown.map((e, i) => <article key={`${e.title}-${i}`} className="event-card">
-      <p className="eyebrow">{e.type}</p>
-      <h3>{e.title}</h3>
-      <p>{e.description}</p>
-      <div className="mt-7 flex items-center justify-between gap-3">
-        {content.fromCms
-          ? (e.link ? <a className="contact-link" href={e.link} target="_blank" rel="noreferrer">Details <ArrowUpRight size={16} /></a> : <span />)
-          : <span className="draft-label">Sample event</span>}
-        <span className="text-xs text-muted-foreground">{content.fromCms ? [e.date, e.location].filter(Boolean).join(' · ') : (tab === 'Past' ? 'Archive preview' : 'Date & location to follow')}</span>
-      </div>
-    </article>)}</div>
-    {shown.length === 0 && <p className="py-16 text-muted-foreground">{tab === 'Upcoming' ? 'No upcoming events yet. Check back soon.' : 'No past events yet.'}</p>}
+    <div className="activity-grid">{shown.map((e, i) => <EventCard key={`${e.title}-${i}`} e={e} content={content} past={tab === 'Past'} />)}</div>
+    {shown.length === 0 && <p className={recentPast.length ? 'pb-8 text-muted-foreground' : 'py-16 text-muted-foreground'}>{tab === 'Upcoming' ? 'No upcoming events yet. Check back soon.' : 'No past events yet.'}</p>}
+    {recentPast.length > 0 && <>
+      <h3 className="recent-past-heading">Recent events</h3>
+      <div className="activity-grid">{recentPast.map((e, i) => <EventCard key={`${e.title}-${i}`} e={e} content={content} past />)}</div>
+      <Button type="button" variant="link" className="mt-6 p-0" onClick={() => setTab('Past')}>See all past events</Button>
+    </>}
   </section>;
 }
 
