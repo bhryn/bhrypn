@@ -80,6 +80,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // Stop iPhone Safari from turning dates, addresses and numbers into links,
+      // which changes the page under React and can stop buttons from working.
+      { name: "format-detection", content: "telephone=no, date=no, email=no, address=no" },
       { title: "Business and Human Rights Young Professionals Network" },
       { name: "description", content: "A community connecting emerging business and human rights professionals." },
       { property: "og:title", content: "Business and Human Rights Young Professionals Network" },
