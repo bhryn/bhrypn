@@ -7,8 +7,13 @@ export type Settings = {
   about: string[];
   boardIntro: string;
   eventsIntro: string;
+  joinIntro: string;
   email: string;
   linkedin: string;
+  aboutImage: string;
+  aboutImageAlt: string;
+  contactImage: string;
+  contactImageAlt: string;
 };
 
 export type EventItem = { title: string; type: string; date: string; location: string; description: string; link: string; status: 'Upcoming' | 'Past' };
@@ -30,8 +35,14 @@ export const defaultSettings: Settings = {
   ],
   boardIntro: 'Meet the people shaping our community.',
   eventsIntro: 'Explore our programming, community gatherings and the wider events where we come together.',
+  joinIntro: 'Sign up for news about upcoming gatherings, opportunities and community updates.',
   email: 'BHRYPN@gmail.com',
   linkedin: 'https://www.linkedin.com/groups/13029451',
+  // Free Unsplash photos, stored in Sanity so the group can swap them in the editor.
+  aboutImage: 'https://cdn.sanity.io/images/7hnfpvg8/production/4d5b31369842205f78f87b8f592f748398e40772-1600x1067.jpg?w=1200&h=900&fit=crop&auto=format',
+  aboutImageAlt: 'People talking at an indoor community event',
+  contactImage: 'https://cdn.sanity.io/images/7hnfpvg8/production/efd9bed0774b04bb45f1b070f270a47a7147722a-1600x2400.jpg?w=1000&h=1250&fit=crop&auto=format',
+  contactImageAlt: 'Two women speaking on a panel discussion',
 };
 
 export const defaultEvents: EventItem[] = [

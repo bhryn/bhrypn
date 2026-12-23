@@ -9,13 +9,13 @@ const CACHE_MS = 60_000;
 let cache: { at: number; content: SiteContent } | undefined;
 
 const QUERY = `{
-  "settings": *[_id == "siteSettings"][0]{tagline, whatWeDoIntro, aboutText, boardIntro, eventsIntro, contactEmail, linkedinUrl},
+  "settings": *[_id == "siteSettings"][0]{tagline, whatWeDoIntro, aboutText, boardIntro, eventsIntro, joinIntro, contactEmail, linkedinUrl, "aboutImage": aboutImage.asset._ref, "aboutImageAlt": aboutImage.alt, "contactImage": contactImage.asset._ref, "contactImageAlt": contactImage.alt},
   "events": *[_type == "event" && defined(title)]{title, type, date, location, description, link, showAs},
   "board": *[_type == "boardMember" && defined(name)] | order(coalesce(order, 999) asc, name asc){name, role, organisation, bio, "photo": photo.asset._ref}
 }`;
 
 type Raw = {
-  settings?: Partial<Record<'tagline' | 'whatWeDoIntro' | 'aboutText' | 'boardIntro' | 'eventsIntro' | 'contactEmail' | 'linkedinUrl', string | null>> | null;
+  settings?: Partial<Record<'tagline' | 'whatWeDoIntro' | 'aboutText' | 'boardIntro' | 'eventsIntro' | 'joinIntro' | 'contactEmail' | 'linkedinUrl' | 'aboutImage' | 'aboutImageAlt' | 'contactImage' | 'contactImageAlt', string | null>> | null;
   events?: Array<Partial<Record<'title' | 'type' | 'date' | 'location' | 'description' | 'link' | 'showAs', string | null>>>;
   board?: Array<Partial<Record<'name' | 'role' | 'organisation' | 'bio' | 'photo', string | null>>>;
 };
@@ -36,10 +36,10 @@ export function safeLink(value: string | null | undefined): string {
 }
 
 /** Sanity image refs look like image-<id>-<width>x<height>-<format>. */
-export function imageUrl(ref: string | null | undefined, projectId: string, dataset: string): string {
+export function imageUrl(ref: string | null | undefined, projectId: string, dataset: string, size = 'w=800&h=600'): string {
   const m = (ref ?? '').match(/^image-([a-f0-9]+)-(\d+x\d+)-(\w+)$/);
   if (!m) return '';
-  return `https://cdn.sanity.io/images/${projectId}/${dataset}/${m[1]}-${m[2]}.${m[3]}?w=800&h=600&fit=crop&auto=format`;
+  return `https://cdn.sanity.io/images/${projectId}/${dataset}/${m[1]}-${m[2]}.${m[3]}?${size}&fit=crop&auto=format`;
 }
 
 export function eventStatus(showAs: string, date: string, today = new Date()): EventItem['status'] {
@@ -67,6 +67,11 @@ export function buildContent(raw: Raw, projectId: string, dataset: string, today
     about: s.aboutText?.trim() ? s.aboutText.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : defaultSettings.about,
     boardIntro: pick(s.boardIntro, defaultSettings.boardIntro),
     eventsIntro: pick(s.eventsIntro, defaultSettings.eventsIntro),
+    joinIntro: pick(s.joinIntro, defaultSettings.joinIntro),
+    aboutImage: imageUrl(s.aboutImage, projectId, dataset, 'w=1200&h=900') || defaultSettings.aboutImage,
+    aboutImageAlt: s.aboutImage ? pick(s.aboutImageAlt, 'Photo of the community') : defaultSettings.aboutImageAlt,
+    contactImage: imageUrl(s.contactImage, projectId, dataset, 'w=1000&h=1250') || defaultSettings.contactImage,
+    contactImageAlt: s.contactImage ? pick(s.contactImageAlt, 'Photo of the community') : defaultSettings.contactImageAlt,
     email: pick(s.contactEmail, defaultSettings.email),
     linkedin: s.linkedinUrl === undefined || s.linkedinUrl === null ? defaultSettings.linkedin : safeLink(s.linkedinUrl),
   };

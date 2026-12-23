@@ -1,6 +1,6 @@
 # Editing the BHRYPN website
 
-The website's words, events and Leadership Board come from **Sanity**, a free online editor. Sign-ups from the "Hear from us" box go to **MailerLite**, where you see everyone who signed up and send them newsletters. Nobody needs to touch code.
+The website's words, events and Leadership Board come from **Sanity**, a free online editor. Sign-ups from the email box in the "Join us" section go to **MailerLite**, where you see everyone who signed up and send them newsletters. Nobody needs to touch code.
 
 Both are free at this size. Sanity's free plan allows up to 20 people editing. MailerLite's free plan covers up to 250 subscribers and 2,500 emails a month.
 
@@ -8,7 +8,7 @@ Both are free at this size. Sanity's free plan allows up to 20 people editing. M
 
 Go to the website's address with `/studio` on the end (for example `https://bhrypn.vercel.app/studio`) and log in with your Sanity account.
 
-- **Page text:** the tagline, the About us text and the short intros for each section. In About us, leave an empty line between paragraphs.
+- **Page text:** the tagline, the About us text, the short intros for each section, the contact email, the LinkedIn group link and the two photos (About us and Join us). In About us, leave an empty line between paragraphs. Use a different photo for each spot, and fill in **Describe the photo**.
 - **Leadership Board:** one entry per person, with name, role, organisation, a short bio and a photo. Use **Order on the page** to choose who comes first.
 - **Events:** one entry per event. Give it a date and it moves from "Upcoming" to "Past" on its own once the date has gone by.
 
