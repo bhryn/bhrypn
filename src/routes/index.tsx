@@ -2,8 +2,8 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ArrowUpRight, Mail, Linkedin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { JoinBand, pageHead } from '@/components/network/site';
-import community from '@/assets/community.jpg';
+import { pageHead } from '@/components/network/site';
+import { NewsletterForm } from '@/components/network/newsletter';
 import { getSiteContent } from '@/content/sanity';
 import type { BoardMember, EventItem, SiteContent } from '@/content/defaults';
 
@@ -12,7 +12,7 @@ const topics = ['Human rights', 'Responsible business', 'Community', 'Due dilige
 function Index() {
  const content = Route.useLoaderData();
  const { settings } = content;
- return <main><section className="hero" id="home"><div className="hero-pane one" /><div className="hero-pane two" /><div className="shell hero-content"><p className="eyebrow"><span className="status-dot" />Business and human rights</p><h1 className="hero-title">BHR<span className="hero-subtitle">Young Professionals Network</span></h1><p className="hero-description">{settings.tagline}</p><div className="mt-8 flex flex-wrap gap-3"><Button asChild className="pill"><Link to="/" hash="contact">JOIN US <ArrowUpRight /></Link></Button><Button asChild variant="outline" className="pill pill-outline"><Link to="/" hash="programming">Explore what we do</Link></Button></div><div className="values-grid">{[['Connect','Find your community'],['Learn','Exchange perspectives'],['Share','Build collective knowledge'],['Grow','Move forward together']].map(([title,caption])=><div key={title}><div className="value-title">{title}</div><p className="value-caption">{caption}</p></div>)}</div></div></section><div className="topic-band" aria-hidden="true"><div className="topic-track">{[...topics,...topics].map((topic,i)=><span className="topic-item" key={i}>{topic}<span className="text-primary">/</span></span>)}</div></div><section className="shell section" id="programming"><div className="section-heading"><h2 className="section-title">What we<br /><span className="text-primary">do</span></h2><p className="section-intro">{settings.whatWeDoIntro}</p></div><div className="activity-grid">{[['Speaker Series','Conversations and learning opportunities that bring business and human rights into focus — and bring different perspectives together.'],['Community & social','Social events to meet other professionals and exchange experiences.'],['Resources','Ideas, knowledge and perspectives to support your journey in business and human rights.']].map(([title,copy])=><article className="activity-card" key={title}><div className="activity-mark" /><h3>{title}</h3><p>{copy}</p></article>)}</div></section><section id="about" className="shell about-layout"><div><img src={community} className="community-photo" alt="Illustrative photograph of young professionals exchanging ideas around a table" width={1024} height={768} loading="lazy" /></div><div className="about-copy"><p className="eyebrow">About us</p><h2 className="section-title mt-4">About us</h2>{settings.about.map((para, i) => <p key={i}>{para}</p>)}<Button asChild variant="link" className="mt-5 p-0"><Link to="/" hash="contact">Sign up <ArrowUpRight /></Link></Button></div></section><section id="leadership" className="board-section"><div className="shell section"><div className="section-heading"><div><p className="eyebrow mb-4">Get to know us</p><h2 className="section-title">Leadership <span className="text-primary">Board</span></h2></div><p className="section-intro">{settings.boardIntro}{!content.fromCms && <><br />Board profiles will be added soon.</>}</p></div><BoardGrid board={content.board} /></div></section><EventsSection content={content} /><ContactSection content={content} /><JoinBand /></main>;
+ return <main><section className="hero" id="home"><div className="hero-pane one" /><div className="hero-pane two" /><div className="shell hero-content"><p className="eyebrow"><span className="status-dot" />Business and human rights</p><h1 className="hero-title">BHR<span className="hero-subtitle">Young Professionals Network</span></h1><p className="hero-description">{settings.tagline}</p><div className="mt-8 flex flex-wrap gap-3"><Button asChild className="pill"><Link to="/" hash="join">JOIN US <ArrowUpRight /></Link></Button><Button asChild variant="outline" className="pill pill-outline"><Link to="/" hash="programming">Explore what we do</Link></Button></div><div className="values-grid">{[['Connect','Find your community'],['Learn','Exchange perspectives'],['Share','Build collective knowledge'],['Grow','Move forward together']].map(([title,caption])=><div key={title}><div className="value-title">{title}</div><p className="value-caption">{caption}</p></div>)}</div></div></section><div className="topic-band" aria-hidden="true"><div className="topic-track">{[...topics,...topics].map((topic,i)=><span className="topic-item" key={i}>{topic}<span className="text-primary">/</span></span>)}</div></div><section className="shell section" id="programming"><div className="section-heading"><h2 className="section-title">What we<br /><span className="text-primary">do</span></h2><p className="section-intro">{settings.whatWeDoIntro}</p></div><div className="activity-grid">{[['Speaker Series','Conversations and learning opportunities that bring business and human rights into focus — and bring different perspectives together.'],['Community & social','Social events to meet other professionals and exchange experiences.'],['Resources','Ideas, knowledge and perspectives to support your journey in business and human rights.']].map(([title,copy])=><article className="activity-card" key={title}><div className="activity-mark" /><h3>{title}</h3><p>{copy}</p></article>)}</div></section><section id="about" className="shell about-layout"><div><img src={settings.aboutImage} className="community-photo" alt={settings.aboutImageAlt} width={1200} height={900} loading="lazy" /></div><div className="about-copy"><p className="eyebrow">About us</p><h2 className="section-title mt-4">About us</h2>{settings.about.map((para, i) => <p key={i}>{para}</p>)}<Button asChild variant="link" className="mt-5 p-0"><Link to="/" hash="join">Sign up <ArrowUpRight /></Link></Button></div></section><section id="leadership" className="board-section"><div className="shell section"><div className="section-heading"><div><p className="eyebrow mb-4">Get to know us</p><h2 className="section-title">Leadership <span className="text-primary">Board</span></h2></div><p className="section-intro">{settings.boardIntro}{!content.fromCms && <><br />Board profiles will be added soon.</>}</p></div><BoardGrid board={content.board} /></div></section><EventsSection content={content} /><JoinSection content={content} /></main>;
 }
 
 function BoardGrid({ board }: { board: BoardMember[] }) {
@@ -60,10 +60,15 @@ function EventsSection({ content }: { content: SiteContent }) {
   </section>;
 }
 
-function ContactSection({ content }: { content: SiteContent }) {
-  const { email, linkedin } = content.settings;
-  return <section id="contact" className="shell section">
-    <div className="section-heading"><h2 className="section-title">Contact / <span className="text-primary">Join Us</span></h2><p className="section-intro">Questions about joining, events or collaborations? Get in touch.</p></div>
+function JoinSection({ content }: { content: SiteContent }) {
+  const { email, linkedin, joinIntro, contactImage, contactImageAlt } = content.settings;
+  return <section id="join" className="shell section">
+    <span id="contact" className="anchor-alias" aria-hidden="true" />
+    <div className="join-signup">
+      <h2 className="section-title">Join <span className="text-primary">us</span></h2>
+      <p className="section-intro mt-5">{joinIntro}</p>
+      <NewsletterForm className="mt-8" />
+    </div>
     <div className="contact-layout">
       <div>
         <div className="contact-item">
@@ -79,7 +84,7 @@ function ContactSection({ content }: { content: SiteContent }) {
           <a className="contact-link mt-4" href={linkedin} target="_blank" rel="noreferrer">Join the LinkedIn group <ArrowUpRight size={16} /></a>
         </div>}
       </div>
-      <img src={community} width={1024} height={768} alt="Illustrative photograph of professionals connecting and sharing ideas" className="contact-image" loading="lazy" />
+      <img src={contactImage} width={1000} height={1250} alt={contactImageAlt} className="contact-image" loading="lazy" />
     </div>
   </section>;
 }
