@@ -87,7 +87,7 @@ function EventCard({ e, content, past }: { e: EventItem; content: SiteContent; p
             {e.id && e.isoDate && <a className="contact-link" href={`/events.ics?event=${encodeURIComponent(e.id)}`} download="bhrypn-event.ics">Add to calendar <CalendarPlus size={16} aria-hidden="true" /></a>}
           </span> : <span />)
         : <span className="draft-label">Sample event</span>}
-      <span className="text-xs text-muted-foreground">{content.fromCms ? [e.date, e.location].filter(Boolean).join(' · ') : (past ? 'Archive preview' : 'Date & location to follow')}</span>
+      <span className="text-xs text-muted-foreground">{content.fromCms ? [e.date, e.time, e.location].filter(Boolean).join(' · ') : (past ? 'Archive preview' : 'Date & location to follow')}</span>
     </div>
   </article>;
 }
