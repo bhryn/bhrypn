@@ -53,6 +53,31 @@ export function eventStatus(showAs: string, date: string, today = new Date()): E
   return showAs === 'past' ? 'Past' : 'Upcoming';
 }
 
+const ZONE_LABELS: Record<string, string> = {
+  'America/New_York': 'ET', 'America/Chicago': 'CT', 'America/Los_Angeles': 'PT', 'Europe/London': 'UK time',
+  'Europe/Paris': 'CET', 'Asia/Singapore': 'SGT', 'Australia/Sydney': 'Sydney time',
+};
+
+function clock(t: string): string {
+  const [h = 0, m = 0] = t.split(':').map(Number);
+  const hour = h % 12 || 12;
+  return `${hour}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
+}
+
+/** "6:30–9pm UK time" from the event's start/end time fields, or '' when there is no start time. */
+export function formatTimes(start: string, end: string, timeZone: string): string {
+  const ok = (t: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+  if (!ok(start)) return '';
+  const zone = ZONE_LABELS[timeZone || 'America/New_York'] ?? '';
+  let range = clock(start);
+  if (ok(end)) {
+    const a = clock(start), b = clock(end);
+    const sameHalf = a.slice(-2) === b.slice(-2);
+    range = `${sameHalf ? a.slice(0, -2) : a}–${b}`;
+  }
+  return zone ? `${range} ${zone}` : range;
+}
+
 export function formatDate(date: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
   return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -82,6 +107,7 @@ export function buildContent(raw: Raw, projectId: string, dataset: string, today
     startTime: e.startTime ?? '',
     endTime: e.endTime ?? '',
     timeZone: e.timeZone ?? '',
+    time: formatTimes(e.startTime ?? '', e.endTime ?? '', e.timeZone ?? ''),
     title: e.title ?? '',
     type: e.type ?? '',
     date: e.date ?? '',

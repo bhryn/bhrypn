@@ -17,3 +17,14 @@ describe('eventStatus', () => {
     expect(eventStatus('', '', at('2026-12-23T12:00:00Z'))).toBe('Upcoming');
   });
 });
+
+import { formatTimes } from './sanity';
+describe('event times on cards', () => {
+  it('formats start and end in the event time zone', () => {
+    expect(formatTimes('18:00', '19:00', 'America/New_York')).toBe('6–7pm ET');
+    expect(formatTimes('18:30', '21:00', 'Europe/London')).toBe('6:30–9pm UK time');
+    expect(formatTimes('11:30', '13:00', '')).toBe('11:30am–1pm ET');
+    expect(formatTimes('17:30', '', 'America/New_York')).toBe('5:30pm ET');
+    expect(formatTimes('', '', '')).toBe('');
+  });
+});
